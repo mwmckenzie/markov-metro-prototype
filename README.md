@@ -10,6 +10,10 @@ An epidemic you can run, drawn as a subway map. Everyone starts at Susceptible S
 
 Click **Simulate**. Each click runs seven days, and the trains show where people went. Keep clicking and watch the outbreak spread through the network. Reload the page to start again from day 0.
 
+Hold **Ctrl** and scroll to zoom, and drag with the right mouse button to move the map. In full screen, scrolling alone zooms.
+
+Below the map, the page explains the stations and lets you follow one passenger through the network, day by day.
+
 More trains mean more people. The number of trains grows slowly, so a few extra trains can mean many more people.
 
 ## How to read the map
@@ -57,7 +61,7 @@ It's a model for exploring, not a forecast of a real disease.
 
 ## About this repository
 
-Made with Unity in March 2023. This repository holds the finished web version, not the Unity project. To run it on your own computer:
+Made with Unity in March 2023. This repository holds the finished web version, not the Unity project. The map is in `Build/`; the page around it is `index.html` and `page/`, plain HTML, CSS and JavaScript. The font is [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License. To run it on your own computer:
 
 ```sh
 python -m http.server 8000

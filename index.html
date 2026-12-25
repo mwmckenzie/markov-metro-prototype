@@ -1,119 +1,117 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | MarkovMetroGraph</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-webgl-logo"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">MarkovMetroGraph</div>
-      </div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markov Metro: an epidemic you can run</title>
+<meta name="description" content="An epidemic you can run, drawn as a subway map. Everyone starts at Susceptible Square, and chance decides the next stop.">
+<meta name="theme-color" content="#005f85">
+<link rel="canonical" href="https://mwmckenzie.github.io/markov-metro-prototype/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Markov Metro">
+<meta property="og:description" content="An epidemic you can run, drawn as a subway map. Everyone starts at Susceptible Square, and chance decides the next stop.">
+<meta property="og:url" content="https://mwmckenzie.github.io/markov-metro-prototype/">
+<meta property="og:image" content="https://mwmckenzie.github.io/markov-metro-prototype/docs/day-70.png">
+<meta property="og:image:alt" content="The Markov Metro map on day 70, with small white trains on most lines">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="TemplateData/favicon.ico">
+<link rel="preload" href="page/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page/page.css">
+</head>
+<body>
+<header id="stage" class="stage">
+  <div id="view" class="view">
+    <canvas id="unity-canvas" tabindex="-1" role="img" aria-label="The Markov Metro map, with a Simulate button that runs seven days"></canvas>
+    <div id="loading" class="loading">
+      <p class="loading-title">Markov Metro</p>
+      <div id="track" class="loading-track" role="progressbar" aria-label="Loading the map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="train"></i></div>
+      <p id="status" role="status">The first train is on its way…</p>
     </div>
-    <script>
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
-      var warningBanner = document.querySelector("#unity-warning");
+    <button id="full" class="chip full" type="button" hidden>Full screen</button>
+    <a id="down" class="chip down" href="#ride">How it works <span aria-hidden="true">↓</span></a>
+  </div>
+  <ul id="key" class="key" aria-label="Colors on the map" hidden>
+    <li class="u">Susceptible</li><li class="e">Exposed</li><li class="s">Symptomatic</li><li class="a">Asymptomatic</li><li class="h">Hospitalized</li><li class="c">Critical case</li><li class="d">Deceased</li><li class="r">Recovered</li>
+  </ul>
+</header>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
+<main>
+<section id="ride" class="blue">
+  <div class="wrap">
+    <h1>An epidemic you can run, drawn as a subway map</h1>
+    <p class="lead">Everyone starts at Susceptible Square, and chance decides the next stop.</p>
+    <ol class="steps">
+      <li><h3>Click Simulate</h3><p>Each click runs seven days. Keep clicking and watch the outbreak spread through the network.</p></li>
+      <li><h3>Watch the trains</h3><p>They show where people went. More trains mean more people, but the number grows slowly: a few extra trains can mean many more people.</p></li>
+      <li><h3>Look closer</h3><p>Hold <kbd>Ctrl</kbd> and scroll to zoom. Drag with the right mouse button to move the map. In full screen, just scroll.</p></li>
+      <li><h3>Start again</h3><p>Reload the page to go back to day 0. The next run will be a little different.</p></li>
+    </ol>
+  </div>
+</section>
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL_MarkovMetroSeirModel.loader.js";
-      var config = {
-        dataUrl: buildUrl + "/WebGL_MarkovMetroSeirModel.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL_MarkovMetroSeirModel.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL_MarkovMetroSeirModel.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "Kenz LLC",
-        productName: "MarkovMetroGraph",
-        productVersion: ".2",
-        showBanner: unityShowBanner,
-      };
+<section class="paper">
+  <div class="wrap">
+    <h2>The stations are the stages of the disease</h2>
+    <ol class="route">
+      <li class="u"><h3>Susceptible Square</h3><p>People who can still catch it.</p></li>
+      <li class="e"><h3>Transmission Central</h3><p>Where they meet someone infectious.</p></li>
+      <li class="e"><h3>Incubation Station</h3><p>Infected, but not infectious yet.</p></li>
+      <li class="split"><h3>Infectious Junction</h3><p>The ways part: with symptoms, without them, or to the hospital.</p></li>
+      <li class="r"><h3>Immunity Plaza</h3><p>Recovered, for now. Immunity can fade, and then the line leads back to Susceptible Square.</p></li>
+    </ol>
+    <div class="branches">
+      <div class="branch h"><h3>Hospital</h3><p>Hospitalized and critical cases. Most return to Immunity Plaza.</p></div>
+      <div class="branch d"><h3>Dead End</h3><p>The line that doesn’t come back.</p></div>
+      <p class="loops"><b>Loops</b> back to the same station mean staying another day.</p>
+    </div>
+  </div>
+</section>
 
-      // By default Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+<section class="blue">
+  <div class="wrap ride">
+    <div>
+      <h2>Follow one passenger</h2>
+      <p>This person has just been infected and waits at Incubation Station. Every day, one random draw decides: stay, or move on.</p>
+      <p>The draw doesn’t care how long they have waited. Where you go next depends only on where you are now. That is a <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>.</p>
+      <div class="buttons"><button id="one" type="button">Next passenger</button><button id="many" type="button" class="quiet">Send 1,000 more</button></div>
+    </div>
+    <div class="ticket">
+      <div id="line" class="line" aria-hidden="true"></div>
+      <ol id="trip" class="trip" aria-live="polite"></ol>
+      <p id="tally" class="tally"></p>
+    </div>
+  </div>
+</section>
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
+<section class="paper">
+  <div class="wrap">
+    <h2>The odds at each stop</h2>
+    <p class="lead">The ride above uses these rates, taken from the original Unity project.</p>
+    <dl class="odds">
+      <div class="e"><dt>1 in 6</dt><dd>chance each day to leave Incubation Station</dd></div>
+      <div class="a"><dt>84%</dt><dd>of those outside the hospital never show symptoms</dd></div>
+      <div class="s"><dt>1 in 6</dt><dd>chance each day that an infection outside the hospital ends</dd></div>
+      <div class="h"><dt>1 in 1,000</dt><dd>go to the hospital, and one in ten of those is critical</dd></div>
+      <div class="d"><dt>1 in 3</dt><dd>critical cases end at Dead End</dd></div>
+      <div class="r"><dt>1 in 240</dt><dd>chance each day that immunity fades</dd></div>
+    </dl>
+    <p>The stages follow the SEIR model of epidemics: susceptible, exposed, infectious, recovered. It’s a model for exploring, not a forecast of a real disease.</p>
+  </div>
+</section>
+</main>
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        container.className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-        unityShowBanner('WebGL builds are not supported on mobile devices.');
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
-      }
-
-      loadingBar.style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
-        }).then((unityInstance) => {
-          loadingBar.style.display = "none";
-          fullscreenButton.onclick = () => {
-            unityInstance.SetFullscreen(1);
-          };
-        }).catch((message) => {
-          alert(message);
-        });
-      };
-      document.body.appendChild(script);
-    </script>
-  </body>
+<footer class="deep">
+  <div class="wrap">
+    <h2>Change here for</h2>
+    <ul class="links">
+      <li><a href="https://mwmckenzie.github.io/markov-chain-sim-explorer-v2/">Markov Chain Sim Explorer</a><p>The full machine, with every pump, splitter and sensor.</p></li>
+      <li><a href="https://mwmckenzie.github.io/modeling-uncertainty/">Modeling Uncertainty</a><p>Where it began in 2020, with the same outbreak run 1,000 times.</p></li>
+      <li><a href="https://github.com/mwmckenzie/MarkovChainSim">MarkovChainSim</a><p>The source of the simulation engine.</p></li>
+    </ul>
+    <p class="end">Created by Matthew McKenzie. Copyright 2023. Made with Unity. <a href="https://github.com/mwmckenzie/markov-metro-prototype">This page on GitHub</a></p>
+  </div>
+</footer>
+<script src="page/map.js"></script>
+<script src="page/passenger.js"></script>
+</body>
 </html>
